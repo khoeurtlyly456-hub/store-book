@@ -33,7 +33,7 @@ function submitVisit() {
             <path d="M20 23v10M14.4 29.5h11.2" />
           </svg>
         </span>
-        <span class="brand-name">SOMA<span>SANCTUARY</span></span>
+        <span class="brand-name">LY<span>SANCTUARY</span></span>
       </a>
 
       <button
@@ -48,6 +48,7 @@ function submitVisit() {
 
       <nav class="main-nav" :class="{ 'is-open': menuOpen }" aria-label="Main navigation">
         <a href="#sanctuary" @click="menuOpen = false">The sanctuary</a>
+        <a href="/about.html" @click="menuOpen = false">Our story</a>
         <a href="#practices" @click="menuOpen = false">Daily practices</a>
         <a href="#visit" @click="menuOpen = false">Plan your visit</a>
         <button class="nav-visit" type="button" @click="openVisit">
@@ -115,7 +116,7 @@ function submitVisit() {
             spirit of the temple, our doors are open to every path, every question, every
             quiet beginning.
           </p>
-          <a class="text-link" href="#visit">A little more about us <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="/about.html">A little more about us <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       <div class="values-row">
