@@ -14,8 +14,8 @@ const toastTimeout = ref()
 
 const navigation = [
   { name: 'Overview', icon: 'grid' },
-  { name: 'Books', icon: 'book', badge: '248' },
-  { name: 'Orders', icon: 'bag', badge: '6' },
+  { name: 'Books', icon: 'book', badge: '5' },
+  { name: 'Orders', icon: 'bag', badge: '5' },
   { name: 'Customers', icon: 'users' },
   { name: 'Analytics', icon: 'chart' },
 ]
@@ -512,7 +512,7 @@ function closeModal(event) {
   --sidebar: #242630;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; min-height: 100vh; background: #f7f8fa; }
+body { margin: 0; min-width: 0; min-height: 100vh; background: #f7f8fa; }
 button, input, select, textarea { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { color: inherit; }
