@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 
 const activeSection = ref('Overview')
 const sidebarOpen = ref(false)
+const theme = ref(localStorage.getItem('papertrail-theme') === 'dark' ? 'dark' : 'light')
 const searchQuery = ref('')
 const orderFilter = ref('All orders')
 const bookCategoryFilter = ref('All categories')
@@ -117,6 +118,11 @@ function navigateTo(section) {
   searchQuery.value = ''
 }
 
+function toggleTheme() {
+  theme.value = theme.value === 'light' ? 'dark' : 'light'
+  localStorage.setItem('papertrail-theme', theme.value)
+}
+
 function showToast(message) {
   toastMessage.value = message
   window.clearTimeout(toastTimeout.value)
@@ -172,7 +178,7 @@ function closeModal(event) {
 </script>
 
 <template>
-  <div class="admin-shell">
+  <div class="admin-shell" :data-theme="theme">
     <button v-if="sidebarOpen" class="sidebar-scrim" aria-label="Close navigation" @click="sidebarOpen = false"></button>
 
     <aside class="sidebar" :class="{ 'sidebar-open': sidebarOpen }">
@@ -244,6 +250,21 @@ function closeModal(event) {
             <input v-model="searchQuery" type="search" :placeholder="activeSection === 'Overview' ? 'Search anything...' : `Search ${activeSection.toLowerCase()}...`" />
             <kbd>⌘ K</kbd>
           </label>
+          <button
+            class="icon-button theme-button"
+            type="button"
+            :aria-label="theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'"
+            :title="theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'"
+            @click="toggleTheme"
+          >
+            <svg v-if="theme === 'light'" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M16.5 12.8A7 7 0 0 1 7.2 3.5a7 7 0 1 0 9.3 9.3Z" />
+            </svg>
+            <svg v-else viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.3" />
+              <path d="M10 2v1.5M10 16.5V18M18 10h-1.5M3.5 10H2m13.7-5.7-1.1 1.1M5.4 14.6l-1.1 1.1m11.4 0-1.1-1.1M5.4 5.4 4.3 4.3" />
+            </svg>
+          </button>
           <button class="icon-button notification-button" type="button" aria-label="Notifications" @click="notificationOpen = !notificationOpen">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 8a5.5 5.5 0 0 0-11 0c0 6-2 6-2 7.5h15C17.5 14 15.5 14 15.5 8ZM8 18h4" /></svg>
             <span class="notification-dot"></span>
@@ -792,5 +813,198 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+.theme-button { width: 20px; height: 24px; }
+.theme-button:hover { color: #bd6853; }
+.admin-shell, .topbar, .stat-card, .panel, .settings-field input, .settings-field select, .settings-field textarea, .book-modal {
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.admin-shell[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e8e8ed;
+  background: #191a20;
+}
+.admin-shell[data-theme="dark"] .topbar {
+  border-color: #34353d;
+  background: rgba(31,32,39,.96);
+}
+.admin-shell[data-theme="dark"] .breadcrumbs strong,
+.admin-shell[data-theme="dark"] .page-heading h1,
+.admin-shell[data-theme="dark"] .stat-number,
+.admin-shell[data-theme="dark"] .chart-summary > strong {
+  color: #eeedf0;
+}
+.admin-shell[data-theme="dark"] .breadcrumb-slash,
+.admin-shell[data-theme="dark"] .breadcrumbs > span:first-child,
+.admin-shell[data-theme="dark"] .page-subtitle,
+.admin-shell[data-theme="dark"] .eyebrow,
+.admin-shell[data-theme="dark"] .chart-summary small {
+  color: #a1a1ad;
+}
+.admin-shell[data-theme="dark"] .global-search {
+  border-color: #3a3b44;
+  background: #25262e;
+}
+.admin-shell[data-theme="dark"] .global-search input,
+.admin-shell[data-theme="dark"] .global-search input::placeholder {
+  color: #c6c6ce;
+}
+.admin-shell[data-theme="dark"] .global-search kbd,
+.admin-shell[data-theme="dark"] .mobile-menu {
+  border-color: #41424b;
+  color: #c1c1ca;
+  background: #2a2b33;
+}
+.admin-shell[data-theme="dark"] .icon-button svg,
+.admin-shell[data-theme="dark"] .help-button svg,
+.admin-shell[data-theme="dark"] .mobile-menu svg {
+  stroke: #b7b7c1;
+}
+.admin-shell[data-theme="dark"] .topbar-divider {
+  background: #42434b;
+}
+.admin-shell[data-theme="dark"] .help-button {
+  color: #c3c3cc;
+}
+.admin-shell[data-theme="dark"] .notification-popover,
+.admin-shell[data-theme="dark"] .stat-card,
+.admin-shell[data-theme="dark"] .panel,
+.admin-shell[data-theme="dark"] .book-modal,
+.admin-shell[data-theme="dark"] .toast-message {
+  border-color: #363740;
+  color: #e8e8ed;
+  background: #24252d;
+}
+.admin-shell[data-theme="dark"] .notification-popover strong,
+.admin-shell[data-theme="dark"] .panel-header h2,
+.admin-shell[data-theme="dark"] .list-panel-header h2,
+.admin-shell[data-theme="dark"] .settings-panel > .panel-header h2 {
+  color: #e8e8ed;
+}
+.admin-shell[data-theme="dark"] .notification-popover span,
+.admin-shell[data-theme="dark"] .panel-header p,
+.admin-shell[data-theme="dark"] .stat-top,
+.admin-shell[data-theme="dark"] .stat-foot,
+.admin-shell[data-theme="dark"] .content-footer,
+.admin-shell[data-theme="dark"] .list-footer,
+.admin-shell[data-theme="dark"] .book-modal > p {
+  color: #a4a4b0;
+}
+.admin-shell[data-theme="dark"] .button-outline,
+.admin-shell[data-theme="dark"] .select-button,
+.admin-shell[data-theme="dark"] .filter-select select,
+.admin-shell[data-theme="dark"] .list-footer button {
+  border-color: #42434d;
+  color: #d3d3da;
+  background: #2a2b33;
+}
+.admin-shell[data-theme="dark"] .button-outline:hover,
+.admin-shell[data-theme="dark"] .list-footer button:hover:not(:disabled) {
+  border-color: #5a5b65;
+  background: #31323b;
+}
+.admin-shell[data-theme="dark"] .chart-gridlines i {
+  border-color: #393a43;
+}
+.admin-shell[data-theme="dark"] .chart-column {
+  color: #a1a1ad;
+}
+.admin-shell[data-theme="dark"] .chart-column > i {
+  background: #45404f;
+}
+.admin-shell[data-theme="dark"] .chart-column > i.chart-bar-highlight {
+  background: #c77b63;
+}
+.admin-shell[data-theme="dark"] .more-button,
+.admin-shell[data-theme="dark"] .row-more {
+  color: #aaaab5;
+}
+.admin-shell[data-theme="dark"] .data-table thead {
+  background: #292a32;
+}
+.admin-shell[data-theme="dark"] .data-table th {
+  color: #a6a6b1;
+}
+.admin-shell[data-theme="dark"] .data-table td,
+.admin-shell[data-theme="dark"] .list-footer,
+.admin-shell[data-theme="dark"] .toggle-setting {
+  border-color: #383941;
+}
+.admin-shell[data-theme="dark"] .data-table td {
+  color: #c7c7cf;
+}
+.admin-shell[data-theme="dark"] .order-id,
+.admin-shell[data-theme="dark"] .amount-cell,
+.admin-shell[data-theme="dark"] .customer-cell strong,
+.admin-shell[data-theme="dark"] .book-product strong {
+  color: #e2e1e7 !important;
+}
+.admin-shell[data-theme="dark"] .customer-cell small,
+.admin-shell[data-theme="dark"] .book-product small,
+.admin-shell[data-theme="dark"] .date-cell {
+  color: #a6a6b1 !important;
+}
+.admin-shell[data-theme="dark"] .avatar-amber { color: #efc47e; background: #463c2b; }
+.admin-shell[data-theme="dark"] .avatar-blue { color: #a7c7ed; background: #2c3949; }
+.admin-shell[data-theme="dark"] .avatar-green { color: #9ed1aa; background: #2c4033; }
+.admin-shell[data-theme="dark"] .avatar-red { color: #e6a3a4; background: #452f33; }
+.admin-shell[data-theme="dark"] .avatar-violet { color: #c7b5ee; background: #393247; }
+.admin-shell[data-theme="dark"] .status-amber { color: #e7bd72; background: #413726; }
+.admin-shell[data-theme="dark"] .status-blue { color: #9dbbe1; background: #2c394a; }
+.admin-shell[data-theme="dark"] .status-green { color: #9bd0a7; background: #2b4032; }
+.admin-shell[data-theme="dark"] .status-red { color: #e49b9c; background: #462e32; }
+.admin-shell[data-theme="dark"] .subtle-count,
+.admin-shell[data-theme="dark"] .category-pill {
+  border-color: #45454f;
+  color: #c1c0ca;
+  background: #33313a;
+}
+.admin-shell[data-theme="dark"] .stock-low {
+  color: #e5a181;
+}
+.admin-shell[data-theme="dark"] .list-footer button:disabled {
+  color: #777782;
+  background: #25262d;
+}
+.admin-shell[data-theme="dark"] .filter-select select,
+.admin-shell[data-theme="dark"] .settings-field input,
+.admin-shell[data-theme="dark"] .settings-field select,
+.admin-shell[data-theme="dark"] .settings-field textarea,
+.admin-shell[data-theme="dark"] .book-form input,
+.admin-shell[data-theme="dark"] .book-form select {
+  border-color: #45464f;
+  color: #e0dfe5;
+  background: #2a2b33;
+}
+.admin-shell[data-theme="dark"] .settings-field,
+.admin-shell[data-theme="dark"] .book-form label,
+.admin-shell[data-theme="dark"] .toggle-setting strong {
+  color: #d0cfd7;
+}
+.admin-shell[data-theme="dark"] .settings-field input::placeholder,
+.admin-shell[data-theme="dark"] .book-form input::placeholder,
+.admin-shell[data-theme="dark"] .toggle-setting small {
+  color: #9999a5;
+}
+.admin-shell[data-theme="dark"] .toggle-setting {
+  border-color: #383941;
+}
+.admin-shell[data-theme="dark"] .empty-state {
+  color: #b0b0ba !important;
+}
+.admin-shell[data-theme="dark"] .book-modal h2 {
+  color: #eeedf0;
+}
+.admin-shell[data-theme="dark"] .form-actions {
+  border-color: #3a3b43;
+}
+.admin-shell[data-theme="dark"] .modal-close {
+  color: #bbbcc5;
+}
+.admin-shell[data-theme="dark"] .modal-close:hover {
+  background: #373840;
+}
+.admin-shell[data-theme="dark"] .toast-message {
+  box-shadow: 0 7px 25px rgba(0,0,0,.35);
 }
 </style>
