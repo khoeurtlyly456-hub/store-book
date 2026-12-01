@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 
 const activeSection = ref('Overview')
 const sidebarOpen = ref(false)
@@ -10,6 +10,7 @@ const bookCategoryFilter = ref('All categories')
 const addBookOpen = ref(false)
 const notificationOpen = ref(false)
 const toastMessage = ref('')
+const printableOrder = ref(null)
 const bookForm = ref({ title: '', author: '', category: 'Fiction', price: '', stock: '' })
 const toastTimeout = ref()
 
@@ -170,6 +171,12 @@ function exportOrders() {
   link.click()
   URL.revokeObjectURL(link.href)
   showToast('Your order report has been exported.')
+}
+
+async function printOrder(order) {
+  printableOrder.value = order
+  await nextTick()
+  window.print()
 }
 
 function closeModal(event) {
@@ -396,7 +403,7 @@ function closeModal(event) {
                     <td class="date-cell">{{ order.date }}</td>
                     <td class="amount-cell">{{ formatCurrency(order.total) }}</td>
                     <td><span class="status-pill" :class="`status-${order.tone}`"><i></i>{{ order.status }}</span></td>
-                    <td><button class="row-more" type="button" :aria-label="`More options for ${order.id}`" @click="showToast(`Order ${order.id} selected.`)">···</button></td>
+                    <td><button class="row-print" type="button" :aria-label="`Print report for order ${order.id}`" @click="printOrder(order)">Print</button></td>
                   </tr>
                 </tbody>
               </table>
@@ -444,7 +451,7 @@ function closeModal(event) {
                   <td><div class="customer-cell"><span class="customer-avatar" :class="`avatar-${order.tone}`">{{ order.initials }}</span><span><strong>{{ order.customer }}</strong><small>{{ order.email }}</small></span></div></td>
                   <td class="book-cell">{{ order.books }}</td><td class="date-cell">{{ order.date }}</td><td class="amount-cell">{{ formatCurrency(order.total) }}</td>
                   <td><span class="status-pill" :class="`status-${order.tone}`"><i></i>{{ order.status }}</span></td>
-                  <td><button class="row-more" type="button" :aria-label="`More options for ${order.id}`" @click="showToast(`Order ${order.id} selected.`)">···</button></td>
+                  <td><button class="row-print" type="button" :aria-label="`Print report for order ${order.id}`" @click="printOrder(order)">Print</button></td>
                 </tr>
                 <tr v-if="filteredOrders.length === 0"><td colspan="7" class="empty-state">No orders found. Try changing your search or filter.</td></tr>
               </tbody>
@@ -513,6 +520,29 @@ function closeModal(event) {
         </section>
       </div>
     </Transition>
+
+    <section v-if="printableOrder" class="print-receipt" aria-label="Order report">
+      <header>
+        <p class="print-store-name">Papertrail Books</p>
+        <h1>Order report</h1>
+      </header>
+      <dl class="print-order-details">
+        <div><dt>Order</dt><dd>{{ printableOrder.id }}</dd></div>
+        <div><dt>Date</dt><dd>{{ printableOrder.date }}</dd></div>
+        <div><dt>Status</dt><dd>{{ printableOrder.status }}</dd></div>
+      </dl>
+      <section class="print-customer">
+        <h2>Customer</h2>
+        <p>{{ printableOrder.customer }}</p>
+        <p>{{ printableOrder.email }}</p>
+      </section>
+      <table>
+        <thead><tr><th>Book</th><th>Total</th></tr></thead>
+        <tbody><tr><td>{{ printableOrder.books }}</td><td>{{ formatCurrency(printableOrder.total) }}</td></tr></tbody>
+        <tfoot><tr><th>Order total</th><th>{{ formatCurrency(printableOrder.total) }}</th></tr></tfoot>
+      </table>
+      <p class="print-thank-you">Thank you for shopping with us.</p>
+    </section>
   </div>
 </template>
 
@@ -693,6 +723,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .status-pill i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .status-amber { color: #a2752b; background: #fbf3e2; }.status-blue { color: #5578a4; background: #eaf1f9; }.status-green { color: #548466; background: #eaf4ed; }.status-red { color: #a65d60; background: #faeded; }
 .row-more { padding: 3px 5px; border: 0; color: #9697a0; background: transparent; cursor: pointer; letter-spacing: 1px; }
+.row-print { padding: 5px 8px; border: 1px solid #e7e7eb; border-radius: 4px; color: #656671; background: #fff; cursor: pointer; font: inherit; }
+.row-print:hover { border-color: #c87961; color: #bd6853; }
+.print-receipt { display: none; }
 .content-footer { display: flex; justify-content: space-between; padding: 15px 2px; color: #a0a1aa; font-size: 8px; }
 .content-footer > span:last-child span { color: #cd927c; }
 .full-panel { margin-top: 4px; overflow: hidden; }
@@ -813,6 +846,37 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+@media print {
+  @page { margin: 18mm; }
+  body * { visibility: hidden !important; }
+  .print-receipt, .print-receipt * { visibility: visible !important; }
+  .print-receipt {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block !important;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    color: #24252b;
+    background: #fff;
+    font: 12px Arial, sans-serif;
+  }
+  .print-receipt header { padding-bottom: 16px; border-bottom: 2px solid #24252b; text-align: center; }
+  .print-store-name { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+  .print-receipt h1 { margin: 0; font-size: 22px; }
+  .print-order-details { margin: 20px 0; }
+  .print-order-details div { display: flex; justify-content: space-between; padding: 5px 0; }
+  .print-order-details dt { font-weight: 700; }
+  .print-order-details dd { margin: 0; }
+  .print-customer { margin: 20px 0; }
+  .print-receipt h2 { margin: 0 0 8px; font-size: 14px; }
+  .print-customer p { margin: 4px 0; }
+  .print-receipt table { width: 100%; border-collapse: collapse; }
+  .print-receipt th, .print-receipt td { padding: 9px 0; border-bottom: 1px solid #d5d5d5; text-align: left; }
+  .print-receipt th:last-child, .print-receipt td:last-child { text-align: right; }
+  .print-thank-you { margin-top: 24px; text-align: center; }
 }
 .theme-button { width: 20px; height: 24px; }
 .theme-button:hover { color: #bd6853; }
